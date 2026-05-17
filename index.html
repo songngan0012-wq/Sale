@@ -214,7 +214,6 @@ input,select,textarea{font-family:var(--font)}
     </div>
   </div>
 
-  <!-- TAB: TODAY -->
   <div id="tab-today" class="tab active">
     <div class="kpi-row">
       <div class="kpi">
@@ -252,7 +251,6 @@ input,select,textarea{font-family:var(--font)}
     </div>
   </div>
 
-  <!-- TAB: CUSTOMERS -->
   <div id="tab-customers" class="tab">
     <div class="today-wrap" style="padding-bottom:10px;">
       <div class="section-title"><i class="ti ti-database" style="color:var(--blue)"></i> คลังรายชื่อลูกค้าและพิกัดแผนที่</div>
@@ -282,7 +280,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="st-popup" id="status-popup" style="display:none"></div>
 
 <script>
-// กำหนดรหัสเชื่อมต่อ Google Sheet แบบแยก 2 แท็บ
+// เชื่อมต่อตามตำแหน่งคอลัมน์ของชีตจริงโดยตรง (ไม่พึ่งชื่อหัวตาราง ป้องกันบั๊กตัวอักษร)
 const SHEET_ID = '13lOskVO5puj2HShres0bxWoEmh06i-zt4_ZELsiAoXg';
 const TABS_CONFIG = [
     { name: 'ฉะเชิงเทรา', gid: '0' },
@@ -323,29 +321,21 @@ async function loadGoogleSheet() {
             const csvText = await res.text();
             const parsed = parseCSV(csvText);
             
+            // ข้ามแถวที่ 1 (หัวตาราง) แล้วดึงตามตำแหน่งช่องตารางจริงของท่านทันที
             if(parsed.length > 1) {
-                const headers = parsed[0].map(h => h.trim().toLowerCase());
-                
-                const idxDisc = headers.findIndex(h => h.includes('disc') || h.includes('กลุ่ม'));
-                const idxName = headers.findIndex(h => h.includes('name') || h.includes('ชื่อ'));
-                const idxCity = headers.findIndex(h => h.includes('city') || h.includes('จังหวัด'));
-                const idxEstate = headers.findIndex(h => h.includes('estate') || h.includes('นิคม'));
-                const idxRoute = headers.findIndex(h => h.includes('route') || h.includes('เส้นทาง'));
-                const idxMap = headers.findIndex(h => h.includes('map') || h.includes('แผนที่') || h.includes('link'));
-
                 const tabRows = parsed.slice(1).map((col, index) => {
-                    if (!col || col.length < 2) return null;
-                    const cName = idxName !== -1 ? col[idxName] : col[1];
-                    if (!cName || cName.trim() === '' || cName.includes('Name')) return null;
+                    if (!col || col.length < 3) return null;
+                    const nameVal = col[1] ? col[1].trim() : '';
+                    if (nameVal === '' || nameVal.toLowerCase() === 'name') return null;
                     
                     return {
                         id: `cust_${tab.gid}_${index}`,
-                        discGroup: idxDisc !== -1 ? col[idxDisc] || '-' : (col[0] || '-'),
-                        name: cName.trim(),
-                        city: idxCity !== -1 && col[idxCity] ? col[idxCity].trim() : tab.name,
-                        estate: idxEstate !== -1 ? col[idxEstate] || 'นอกนิคม' : (col[3] || 'นอกนิคม'),
-                        routeGroup: idxRoute !== -1 ? col[idxRoute] || 'ไม่ระบุ' : (col[4] || 'ไม่ระบุ'),
-                        mapUrl: idxMap !== -1 ? col[idxMap] || '' : (col[5] || '')
+                        discGroup: col[0] ? col[0].trim() : '-',
+                        name: nameVal,
+                        city: col[2] ? col[2].trim() : tab.name,
+                        estate: col[3] ? col[3].trim() : 'นอกนิคม',
+                        routeGroup: col[4] ? col[4].trim() : 'ไม่ระบุ',
+                        mapUrl: col[5] ? col[5].trim() : ''
                     };
                 }).filter(Boolean);
                 
@@ -358,13 +348,14 @@ async function loadGoogleSheet() {
         initComponents();
     } catch (err) {
         console.error(err);
-        document.getElementById('loading-indicator').innerHTML = '<p style="color:var(--red)">ไม่สามารถโหลดข้อมูลได้ กรุณาตรวจระดับการแชร์ลิงก์ให้เป็น "ทุกคนที่มีลิงก์มีสิทธิ์อ่าน"</p>';
+        document.getElementById('loading-indicator').innerHTML = '<p style="color:var(--red)">ไม่สามารถโหลดข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ต</p>';
     }
 }
 
 function initComponents() {
     const provinces = [...new Set(masterCustomers.map(c => c.city))].filter(Boolean).sort();
     const provBox = document.getElementById('prov-tabs-container');
+    provBox.innerHTML = '<button class="prov-tab active" onclick="filterProvince(\'\')">ทั้งหมด</button>';
     provinces.forEach(p => {
         const btn = document.createElement('button');
         btn.className = 'prov-tab';
@@ -375,11 +366,13 @@ function initComponents() {
 
     const routes = [...new Set(masterCustomers.map(c => c.routeGroup))].filter(Boolean).sort();
     const routeSelect = document.getElementById('cust-route-filter');
+    routeSelect.innerHTML = '<option value="">ทุก Route Group</option>';
     routes.forEach(r => {
         routeSelect.innerHTML += `<option value="${r}">${r}</option>`;
     });
 
     const addSelect = document.getElementById('add-select');
+    addSelect.innerHTML = '<option value="">-- เลือกรายชื่อลูกค้าเพื่อเพิ่มเข้าแผนงานวันนี้ --</option>';
     masterCustomers.sort((a,b) => a.name.localeCompare(b.name, 'th')).forEach(c => {
         addSelect.innerHTML += `<option value="${c.id}">${c.name} (${c.city})</option>`;
     });
