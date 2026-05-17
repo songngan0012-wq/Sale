@@ -282,7 +282,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="st-popup" id="status-popup" style="display:none"></div>
 
 <script>
-// ดึงข้อมูลแยกตาม GID แต่ละแท็บแบบ Dynamic
+// กำหนดรหัสเชื่อมต่อ Google Sheet แบบแยก 2 แท็บ
 const SHEET_ID = '13lOskVO5puj2HShres0bxWoEmh06i-zt4_ZELsiAoXg';
 const TABS_CONFIG = [
     { name: 'ฉะเชิงเทรา', gid: '0' },
@@ -317,7 +317,6 @@ async function loadGoogleSheet() {
     try {
         let allRows = [];
         
-        // วนลูปดึงข้อมูลจากทุกแท็บมารวมกันอัตโนมัติ
         for (let tab of TABS_CONFIG) {
             const url = `https://google.com{SHEET_ID}/export?format=csv&gid=${tab.gid}`;
             const res = await fetch(url);
@@ -327,7 +326,6 @@ async function loadGoogleSheet() {
             if(parsed.length > 1) {
                 const headers = parsed[0].map(h => h.trim().toLowerCase());
                 
-                // ค้นหาตำแหน่งดัชนีคอลัมน์จากคำสำคัญ
                 const idxDisc = headers.findIndex(h => h.includes('disc') || h.includes('กลุ่ม'));
                 const idxName = headers.findIndex(h => h.includes('name') || h.includes('ชื่อ'));
                 const idxCity = headers.findIndex(h => h.includes('city') || h.includes('จังหวัด'));
