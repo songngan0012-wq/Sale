@@ -28,10 +28,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14
 button{font-family:var(--font);cursor:pointer}
 input,select,textarea{font-family:var(--font)}
 
-/* LAYOUT */
 .app{display:flex;flex-direction:column;min-height:100vh;max-width:900px;margin:0 auto}
 
-/* TOPBAR */
 .topbar{
   background:var(--surface);border-bottom:1px solid var(--border);
   padding:10px 18px;display:flex;align-items:center;gap:12px;
@@ -56,11 +54,9 @@ input,select,textarea{font-family:var(--font)}
 }
 .badge:empty,.badge[data-n="0"]{display:none}
 
-/* TABS */
 .tab{display:none;flex:1}
 .tab.active{display:block}
 
-/* TODAY TAB */
 .today-wrap{padding:16px 18px}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .section-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px}
@@ -76,7 +72,6 @@ input,select,textarea{font-family:var(--font)}
   flex:1;border:none;background:transparent;font-size:13px;
   color:var(--text);outline:none;padding:2px 0;
 }
-.add-bar select option{background:var(--surface);padding:4px}
 .add-bar button{
   background:var(--blue);color:#fff;border:none;
   padding:7px 14px;border-radius:var(--radius-sm);
@@ -103,7 +98,6 @@ input,select,textarea{font-family:var(--font)}
 .check-btn:hover{border-color:var(--blue)}
 .check-btn.done-check{background:var(--blue);border-color:var(--blue)}
 .check-btn.done-check i{color:#fff}
-.check-btn i{font-size:13px;color:transparent}
 .task-avatar{
   width:34px;height:34px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
@@ -126,7 +120,6 @@ input,select,textarea{font-family:var(--font)}
 }
 .rm-btn:hover{color:var(--red)}
 
-/* STATUS PILLS */
 .st-pill{
   font-size:11px;padding:3px 9px;border-radius:20px;
   white-space:nowrap;cursor:pointer;border:none;font-family:var(--font);
@@ -140,7 +133,6 @@ input,select,textarea{font-family:var(--font)}
 .st-won{background:var(--green-bg);color:#0F5E3C}
 .st-lost{background:var(--red-bg);color:var(--red)}
 
-/* STATUS POPUP */
 .st-popup{
   position:fixed;background:var(--surface);
   border:1px solid var(--border);border-radius:var(--radius);
@@ -155,18 +147,15 @@ input,select,textarea{font-family:var(--font)}
 }
 .st-popup button:hover{background:var(--surface2)}
 
-/* EMPTY STATE */
 .empty{text-align:center;padding:40px 20px;color:var(--text3)}
 .empty i{font-size:36px;margin-bottom:10px;display:block;color:var(--border2)}
 .empty p{font-size:13px;margin-top:6px}
 
-/* DIVIDER */
 .done-divider{
   font-size:11px;color:var(--text3);padding:8px 2px 4px;
   border-top:1px solid var(--border);margin-top:4px;
 }
 
-/* KPI */
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 18px}
 .kpi{
   background:var(--surface);border:1px solid var(--border);
@@ -174,9 +163,7 @@ input,select,textarea{font-family:var(--font)}
 }
 .kpi-label{font-size:11px;color:var(--text3);margin-bottom:5px}
 .kpi-val{font-size:22px;font-weight:600;color:var(--text)}
-.kpi-sub{font-size:10px;color:var(--text3);margin-top:2px}
 
-/* PROVINCE TABS */
 .prov-tabs{display:flex;gap:8px;padding:0 18px 8px;overflow-x:auto;white-space:nowrap}
 .prov-tab{
   padding:6px 18px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;
@@ -185,7 +172,6 @@ input,select,textarea{font-family:var(--font)}
 .prov-tab:hover{border-color:var(--blue);color:var(--blue)}
 .prov-tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 
-/* CUSTOMER LIST */
 .cust-section{padding:0 18px 20px}
 .filter-bar{display:flex;gap:7px;margin-bottom:10px}
 .filter-bar input{
@@ -208,7 +194,6 @@ input,select,textarea{font-family:var(--font)}
 }
 .cust-row:hover{border-color:var(--border2)}
 
-/* LOADING */
 .loading-box{text-align:center;padding:30px;color:var(--text2)}
 .loading-box i{animation:spin 1s linear infinite;font-size:24px}
 @keyframes spin{100%{transform:rotate(360deg)}}
@@ -217,7 +202,6 @@ input,select,textarea{font-family:var(--font)}
 <body>
 
 <div class="app">
-  <!-- TOPBAR -->
   <div class="topbar">
     <div class="logo"><div class="dot"></div>Sales Route Tracker</div>
     <div class="nav">
@@ -253,7 +237,7 @@ input,select,textarea{font-family:var(--font)}
 
     <div class="today-wrap">
       <div class="section-head">
-        <div class="section-title"><i class="ti ti-list-todo" style="color:var(--blue)"></i> แผนงาน / ลูกค้าที่จะเข้าพบวันนี้</div>
+        <div class="section-title"><i class="ti ti-list-todo" style="color:var(--blue)"></i> แผนงานวันนี้</div>
         <div class="today-date" id="current-date"></div>
       </div>
 
@@ -280,14 +264,14 @@ input,select,textarea{font-family:var(--font)}
 
     <div class="cust-section">
       <div class="filter-bar">
-        <input type="text" id="cust-search" placeholder="🔍 พิมพ์ค้นหา ชื่อลูกค้า / กลุ่มส่วนลด / นิคมอุตสาหกรรม..." oninput="renderCustomers()">
+        <input type="text" id="cust-search" placeholder="🔍 พิมพ์ค้นหา ชื่อลูกค้า / นิคมฯ..." oninput="renderCustomers()">
         <select id="cust-route-filter" onchange="renderCustomers()">
           <option value="">ทุก Route Group</option>
         </select>
       </div>
 
       <div class="loading-box" id="loading-indicator">
-        <i class="ti ti-loader-2"></i><p style="margin-top:8px;font-size:12px">กำลังดึงฐานข้อมูลลูกค้าจาก Google Sheet...</p>
+        <i class="ti ti-loader-2"></i><p style="margin-top:8px;font-size:12px">กำลังดึงฐานข้อมูลลูกค้า...</p>
       </div>
 
       <div class="cust-list" id="customer-container"></div>
@@ -298,10 +282,15 @@ input,select,textarea{font-family:var(--font)}
 <div class="st-popup" id="status-popup" style="display:none"></div>
 
 <script>
-const SHEET_CSV_URL = 'https://google.com';
+// ดึงข้อมูลแยกตาม GID แต่ละแท็บแบบ Dynamic
+const SHEET_ID = '13lOskVO5puj2HShres0bxWoEmh06i-zt4_ZELsiAoXg';
+const TABS_CONFIG = [
+    { name: 'ฉะเชิงเทรา', gid: '0' },
+    { name: 'ปราจีนบุรี', gid: '350998577' }
+];
 
 let masterCustomers = [];
-let todayTasks = JSON.parse(localStorage.getItem('sales_tasks_v2')) || [];
+let todayTasks = JSON.parse(localStorage.getItem('sales_tasks_v3')) || [];
 let activeProvinceFilter = '';
 
 document.getElementById('current-date').innerText = new Date().toLocaleDateString('th-TH', {day:'numeric', month:'short', year:'numeric'});
@@ -326,40 +315,52 @@ function parseCSV(text) {
 
 async function loadGoogleSheet() {
     try {
-        const res = await fetch(SHEET_CSV_URL);
-        const data = await res.text();
-        const parsed = parseCSV(data);
+        let allRows = [];
         
-        if (parsed.length === 0) return;
-        
-        // หาตำแหน่งคอลัมน์จากแถวหัวตารางโดยตรงแบบยืดหยุ่น
-        const headers = parsed[0].map(h => h.trim().toLowerCase());
-        
-        const idxDisc = headers.findIndex(h => h.includes('disc') || h.includes('กลุ่ม'));
-        const idxName = headers.findIndex(h => h.includes('name') || h.includes('ชื่อ'));
-        const idxCity = headers.findIndex(h => h.includes('city') || h.includes('จังหวัด'));
-        const idxEstate = headers.findIndex(h => h.includes('estate') || h.includes('นิคม'));
-        const idxRoute = headers.findIndex(h => h.includes('route') || h.includes('เส้นทาง'));
-        const idxMap = headers.findIndex(h => h.includes('map') || h.includes('แผนที่') || h.includes('link'));
+        // วนลูปดึงข้อมูลจากทุกแท็บมารวมกันอัตโนมัติ
+        for (let tab of TABS_CONFIG) {
+            const url = `https://google.com{SHEET_ID}/export?format=csv&gid=${tab.gid}`;
+            const res = await fetch(url);
+            const csvText = await res.text();
+            const parsed = parseCSV(csvText);
+            
+            if(parsed.length > 1) {
+                const headers = parsed[0].map(h => h.trim().toLowerCase());
+                
+                // ค้นหาตำแหน่งดัชนีคอลัมน์จากคำสำคัญ
+                const idxDisc = headers.findIndex(h => h.includes('disc') || h.includes('กลุ่ม'));
+                const idxName = headers.findIndex(h => h.includes('name') || h.includes('ชื่อ'));
+                const idxCity = headers.findIndex(h => h.includes('city') || h.includes('จังหวัด'));
+                const idxEstate = headers.findIndex(h => h.includes('estate') || h.includes('นิคม'));
+                const idxRoute = headers.findIndex(h => h.includes('route') || h.includes('เส้นทาง'));
+                const idxMap = headers.findIndex(h => h.includes('map') || h.includes('แผนที่') || h.includes('link'));
 
-        masterCustomers = parsed.slice(1).map((col, index) => {
-            if(!col || col.length < 2) return null;
-            return {
-                id: 'cust_' + index,
-                discGroup: idxDisc !== -1 ? col[idxDisc] || '-' : '-',
-                name: idxName !== -1 ? col[idxName] || '' : col[0] || '',
-                city: idxCity !== -1 ? col[idxCity] || '' : col[1] || '',
-                estate: idxEstate !== -1 ? col[idxEstate] || '' : col[2] || '',
-                routeGroup: idxRoute !== -1 ? col[idxRoute] || '' : col[3] || '',
-                mapUrl: idxMap !== -1 ? col[idxMap] || '' : col[4] || ''
-            };
-        }).filter(item => item !== null && item.name.trim() !== '');
-
+                const tabRows = parsed.slice(1).map((col, index) => {
+                    if (!col || col.length < 2) return null;
+                    const cName = idxName !== -1 ? col[idxName] : col[1];
+                    if (!cName || cName.trim() === '' || cName.includes('Name')) return null;
+                    
+                    return {
+                        id: `cust_${tab.gid}_${index}`,
+                        discGroup: idxDisc !== -1 ? col[idxDisc] || '-' : (col[0] || '-'),
+                        name: cName.trim(),
+                        city: idxCity !== -1 && col[idxCity] ? col[idxCity].trim() : tab.name,
+                        estate: idxEstate !== -1 ? col[idxEstate] || 'นอกนิคม' : (col[3] || 'นอกนิคม'),
+                        routeGroup: idxRoute !== -1 ? col[idxRoute] || 'ไม่ระบุ' : (col[4] || 'ไม่ระบุ'),
+                        mapUrl: idxMap !== -1 ? col[idxMap] || '' : (col[5] || '')
+                    };
+                }).filter(Boolean);
+                
+                allRows = allRows.concat(tabRows);
+            }
+        }
+        
+        masterCustomers = allRows;
         document.getElementById('loading-indicator').style.display = 'none';
         initComponents();
     } catch (err) {
         console.error(err);
-        document.getElementById('loading-indicator').innerHTML = '<p style="color:var(--red)">ไม่สามารถโหลดข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ตและการแชร์ชีต</p>';
+        document.getElementById('loading-indicator').innerHTML = '<p style="color:var(--red)">ไม่สามารถโหลดข้อมูลได้ กรุณาตรวจระดับการแชร์ลิงก์ให้เป็น "ทุกคนที่มีลิงก์มีสิทธิ์อ่าน"</p>';
     }
 }
 
@@ -422,7 +423,8 @@ function renderCustomers() {
     }
 
     filtered.forEach(c => {
-        let mapAction = c.mapUrl && c.mapUrl.trim().startsWith('http') ? `<a href="${c.mapUrl.trim()}" target="_blank" class="icon-btn" style="color:var(--green)"><i class="ti ti-map-2"></i></a>` : '';
+        let cleanMapUrl = c.mapUrl ? c.mapUrl.trim() : '';
+        let mapAction = cleanMapUrl.startsWith('http') ? `<a href="${cleanMapUrl}" target="_blank" class="icon-btn" style="color:var(--green)"><i class="ti ti-map-2"></i></a>` : '';
         container.innerHTML += `
             <div class="cust-row">
               <div class="task-avatar" style="background:var(--blue-bg);color:var(--blue)">${c.discGroup}</div>
@@ -519,7 +521,7 @@ function updateTaskStatus(id, newStatus) {
 }
 
 function saveAndRefresh() {
-    localStorage.setItem('sales_tasks_v2', JSON.stringify(todayTasks));
+    localStorage.setItem('sales_tasks_v3', JSON.stringify(todayTasks));
     renderTasks();
 }
 
@@ -540,13 +542,14 @@ function renderTasks() {
     badge.setAttribute('data-n', activeTasks.length);
 
     if (todayTasks.length === 0) {
-        container.innerHTML = '<div class="empty"><i class="ti ti-calendar-event"></i>ยังไม่มีแผนงานวันนี้ เลือกรายชื่อด้านบนเพื่อเพิ่มงาน</div>';
+        container.innerHTML = '<div class="empty"><i class="ti ti-calendar-event"></i>ยังไม่มีแผนงานวันนี้ เลือกรายชื่อจากกล่องด้านบนเพื่อเริ่มจัดเส้นทาง</div>';
         return;
     }
 
     const createRowHTML = (t) => {
         const st = statusMap[t.status || 'NEW'];
-        let mapBtn = t.mapUrl && t.mapUrl.trim().startsWith('http') ? `<a href="${t.mapUrl.trim()}" target="_blank" class="icon-btn" style="color:var(--green)"><i class="ti ti-navigation"></i></a>` : '';
+        let cleanMapUrl = t.mapUrl ? t.mapUrl.trim() : '';
+        let mapBtn = cleanMapUrl.startsWith('http') ? `<a href="${cleanMapUrl}" target="_blank" class="icon-btn" style="color:var(--green)"><i class="ti ti-navigation"></i></a>` : '';
         return `
             <div class="task-card ${t.done ? 'done' : ''}">
               <button class="check-btn ${t.done ? 'done-check' : ''}" onclick="toggleTaskDone('${t.id}')">
@@ -576,6 +579,5 @@ function renderTasks() {
 
 loadGoogleSheet();
 </script>
-
 </body>
 </html>
