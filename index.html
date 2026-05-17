@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Route Tracker</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link href="https://googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://jsdelivr.net">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F7F5;--surface:#FFFFFF;--surface2:#F0EFEB;
+  --border:#E5E4DF;--border2:#D0CFC9;
+  --text:#1A1A18;--text2:#6B6A65;--text3:#A09F9A;
+  --blue:#1A5FB4;--blue-bg:#EAF1FB;--blue-light:#D6E8FF;
+  --purple:#6C4EBB;--purple-bg:#EEE9FC;
+  --amber:#92570A;--amber-bg:#FDF0D9;
+  --green:#2A7A52;--green-bg:#DFF2E9;
+  --red:#C0392B;--red-bg:#FDECEA;
+  --gray:#5A5A58;--gray-bg:#EEEEE9;
+  --font:'IBM Plex Sans Thai','Sarabun',sans-serif;
+  --radius:10px;--radius-sm:7px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --shadow-lg:0 4px 16px rgba(0,0,0,.12);
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+button{font-family:var(--font);cursor:pointer}
+input,select,textarea{font-family:var(--font)}
+
+/* LAYOUT */
+.app{display:flex;flex-direction:column;min-height:100vh;max-width:900px;margin:0 auto}
+
+/* TOPBAR */
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:10px 18px;display:flex;align-items:center;gap:12px;
+  position:sticky;top:0;z-index:90;
+}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--text)}
+.logo .dot{width:8px;height:8px;background:var(--blue);border-radius:50%}
+.nav{display:flex;gap:3px;margin-left:auto}
+.nav-btn{
+  display:flex;align-items:center;gap:5px;padding:6px 12px;
+  border-radius:var(--radius-sm);font-size:12px;border:none;
+  background:transparent;color:var(--text2);font-weight:400;
+  transition:all .15s;
+}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.active{background:var(--surface2);color:var(--text);font-weight:500}
+.nav-btn i{font-size:15px}
+.badge{
+  background:var(--blue);color:#fff;border-radius:20px;
+  font-size:10px;padding:1px 6px;font-weight:600;
+  display:inline-block;min-width:18px;text-align:center;
+}
+.badge:empty,.badge[data-n="0"]{display:none}
+
+/* TABS */
+.tab{display:none;flex:1}
+.tab.active{display:block}
+
+/* TODAY TAB */
+.today-wrap{padding:16px 18px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px}
+.today-date{font-size:12px;color:var(--text3)}
+
+.add-bar{
+  display:flex;gap:8px;margin-bottom:16px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:10px 12px;
+  box-shadow:var(--shadow);
+}
+.add-bar select{
+  flex:1;border:none;background:transparent;font-size:13px;
+  color:var(--text);outline:none;padding:2px 0;
+}
+.add-bar select option{background:var(--surface);padding:4px}
+.add-bar button{
+  background:var(--blue);color:#fff;border:none;
+  padding:7px 14px;border-radius:var(--radius-sm);
+  font-size:12px;font-weight:500;white-space:nowrap;
+  display:flex;align-items:center;gap:5px;
+}
+.add-bar button:hover{background:#154a96}
+
+.task-list{display:flex;flex-direction:column;gap:6px}
+.task-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:11px 13px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:var(--shadow);transition:opacity .2s;
+}
+.task-card.done{opacity:.5;border-style:dashed}
+.task-card.done .task-name{text-decoration:line-through;color:var(--text3)}
+.check-btn{
+  width:22px;height:22px;border-radius:50%;
+  border:1.5px solid var(--border2);background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .15s;
+}
+.check-btn:hover{border-color:var(--blue)}
+.check-btn.done-check{background:var(--blue);border-color:var(--blue)}
+.check-btn.done-check i{color:#fff}
+.check-btn i{font-size:13px;color:transparent}
+.task-avatar{
+  width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;flex-shrink:0;color:#444;
+}
+.task-body{flex:1;min-width:0}
+.task-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.task-meta{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-actions{display:flex;gap:4px;flex-shrink:0}
+.icon-btn{
+  width:28px;height:28px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text2);font-size:13px;text-decoration:none;
+}
+.icon-btn:hover{background:var(--surface2);color:var(--text)}
+.rm-btn{
+  background:none;border:none;color:var(--text3);
+  font-size:18px;line-height:1;padding:2px 4px;
+}
+.rm-btn:hover{color:var(--red)}
+
+/* STATUS PILLS */
+.st-pill{
+  font-size:11px;padding:3px 9px;border-radius:20px;
+  white-space:nowrap;cursor:pointer;border:none;font-family:var(--font);
+  font-weight:500;
+}
+.st-new{background:var(--gray-bg);color:var(--gray)}
+.st-called{background:var(--blue-bg);color:var(--blue)}
+.st-appt{background:var(--purple-bg);color:var(--purple)}
+.st-quoted{background:var(--amber-bg);color:var(--amber)}
+.st-followup{background:var(--green-bg);color:var(--green)}
+.st-won{background:var(--green-bg);color:#0F5E3C}
+.st-lost{background:var(--red-bg);color:var(--red)}
+
+/* STATUS POPUP */
+.st-popup{
+  position:fixed;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-lg);padding:5px;z-index:200;
+  min-width:150px;
+}
+.st-popup button{
+  display:block;width:100%;text-align:left;
+  padding:7px 10px;border:none;background:none;
+  font-size:12px;font-family:var(--font);border-radius:6px;
+  color:var(--text);cursor:pointer;
+}
+.st-popup button:hover{background:var(--surface2)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty i{font-size:36px;margin-bottom:10px;display:block;color:var(--border2)}
+.empty p{font-size:13px;margin-top:6px}
+
+/* DIVIDER */
+.done-divider{
+  font-size:11px;color:var(--text3);padding:8px 2px 4px;
+  border-top:1px solid var(--border);margin-top:4px;
+}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 18px}
+.kpi{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);
+}
+.kpi-label{font-size:11px;color:var(--text3);margin-bottom:5px}
+.kpi-val{font-size:22px;font-weight:600;color:var(--text)}
+.kpi-sub{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* PROVINCE TABS */
+.prov-tabs{display:flex;gap:8px;padding:0 18px 8px;overflow-x:auto;white-space:nowrap}
+.prov-tab{
+  padding:6px 18px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;
+  border:1px solid var(--border);background:transparent;color:var(--text2);
+}
+.prov-tab:hover{border-color:var(--blue);color:var(--blue)}
+.prov-tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* CUSTOMER LIST */
+.cust-section{padding:0 18px 20px}
+.filter-bar{display:flex;gap:7px;margin-bottom:10px}
+.filter-bar input{
+  flex:1;padding:7px 11px;border:1px solid var(--border);
+  border-radius:var(--radius-sm);font-size:12px;
+  background:var(--surface);color:var(--text);outline:none;
+}
+.filter-bar input:focus{border-color:var(--blue)}
+.filter-bar select{
+  padding:7px 9px;border:1px solid var(--border);
+  border-radius:var(--radius-sm);font-size:12px;
+  background:var(--surface);color:var(--text);outline:none;
+}
+.cust-list{display:flex;flex-direction:column;gap:5px;max-height:460px;overflow-y:auto}
+.cust-row{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:9px 12px;
+  display:flex;align-items:center;gap:9px;
+  box-shadow:var(--shadow);
+}
+.cust-row:hover{border-color:var(--border2)}
+
+/* LOADING */
+.loading-box{text-align:center;padding:30px;color:var(--text2)}
+.loading-box i{animation:spin 1s linear infinite;font-size:24px}
+@keyframes spin{100%{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo"><div class="dot"></div>Sales Route Tracker</div>
+    <div class="nav">
+      <button class="nav-btn active" onclick="switchTab('today')">
+        <i class="ti ti-calendar-check"></i> งานวันนี้ <span class="badge" id="today-badge">0</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('customers')">
+        <i class="ti ti-users"></i> ลูกค้าทั้งหมด
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB: TODAY -->
+  <div id="tab-today" class="tab active">
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">งานทั้งหมด</div>
+        <div class="kpi-val" id="kpi-total">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">เสร็จสิ้น</div>
+        <div class="kpi-val" id="kpi-done" style="color:var(--green)">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">กลุ่มเส้นทาง</div>
+        <div class="kpi-val" id="kpi-routes" style="color:var(--purple)">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">สำเร็จ (Won)</div>
+        <div class="kpi-val" id="kpi-won" style="color:var(--amber)">0</div>
+      </div>
+    </div>
+
+    <div class="today-wrap">
+      <div class="section-head">
+        <div class="section-title"><i class="ti ti-list-todo" style="color:var(--blue)"></i> แผนงาน / ลูกค้าที่จะเข้าพบวันนี้</div>
+        <div class="today-date" id="current-date"></div>
+      </div>
+
+      <div class="add-bar">
+        <select id="add-select">
+          <option value="">-- เลือกรายชื่อลูกค้าเพื่อเพิ่มเข้าแผนงานวันนี้ --</option>
+        </select>
+        <button onclick="addTask()"><i class="ti ti-plus"></i> เพิ่มแผนงาน</button>
+      </div>
+
+      <div class="task-list" id="task-container"></div>
+    </div>
+  </div>
+
+  <!-- TAB: CUSTOMERS -->
+  <div id="tab-customers" class="tab">
+    <div class="today-wrap" style="padding-bottom:10px;">
+      <div class="section-title"><i class="ti ti-database" style="color:var(--blue)"></i> คลังรายชื่อลูกค้าและพิกัดแผนที่</div>
+    </div>
+    
+    <div class="prov-tabs" id="prov-tabs-container">
+      <button class="prov-tab active" onclick="filterProvince('')">ทั้งหมด</button>
+    </div>
+
+    <div class="cust-section">
+      <div class="filter-bar">
+        <input type="text" id="cust-search" placeholder="🔍 พิมพ์ค้นหา ชื่อลูกค้า / กลุ่มส่วนลด / นิคมอุตสาหกรรม..." oninput="renderCustomers()">
+        <select id="cust-route-filter" onchange="renderCustomers()">
+          <option value="">ทุก Route Group</option>
+        </select>
+      </div>
+
+      <div class="loading-box" id="loading-indicator">
+        <i class="ti ti-loader-2"></i><p style="margin-top:8px;font-size:12px">กำลังดึงฐานข้อมูลลูกค้าจาก Google Sheet...</p>
+      </div>
+
+      <div class="cust-list" id="customer-container"></div>
+    </div>
+  </div>
+</div>
+
+<div class="st-popup" id="status-popup" style="display:none"></div>
+
+<script>
+const SHEET_CSV_URL = 'https://google.com';
+
+let masterCustomers = [];
+let todayTasks = JSON.parse(localStorage.getItem('sales_tasks_v2')) || [];
+let activeProvinceFilter = '';
+
+document.getElementById('current-date').innerText = new Date().toLocaleDateString('th-TH', {day:'numeric', month:'short', year:'numeric'});
+
+function parseCSV(text) {
+    let p = '', c = '', r = [];
+    let q = false;
+    let row = [''];
+    for (let i=0; i<text.length; i++) {
+        c = text[i]; p = text[i-1];
+        if (c === '"') { q = !q; }
+        else if (c === ',' && !q) { row.push(''); }
+        else if ((c === '\r' || c === '\n') && !q) {
+            if (c === '\n' && p === '\r') {}
+            else { r.push(row); row = ['']; }
+        }
+        else { row[row.length-1] += c; }
+    }
+    if (row.length > 1 || row !== '') { r.push(row); }
+    return r;
+}
+
+async function loadGoogleSheet() {
+    try {
+        const res = await fetch(SHEET_CSV_URL);
+        const data = await res.text();
+        const parsed = parseCSV(data);
+        
+        if (parsed.length === 0) return;
+        
+        // หาตำแหน่งคอลัมน์จากแถวหัวตารางโดยตรงแบบยืดหยุ่น
+        const headers = parsed[0].map(h => h.trim().toLowerCase());
+        
+        const idxDisc = headers.findIndex(h => h.includes('disc') || h.includes('กลุ่ม'));
+        const idxName = headers.findIndex(h => h.includes('name') || h.includes('ชื่อ'));
+        const idxCity = headers.findIndex(h => h.includes('city') || h.includes('จังหวัด'));
+        const idxEstate = headers.findIndex(h => h.includes('estate') || h.includes('นิคม'));
+        const idxRoute = headers.findIndex(h => h.includes('route') || h.includes('เส้นทาง'));
+        const idxMap = headers.findIndex(h => h.includes('map') || h.includes('แผนที่') || h.includes('link'));
+
+        masterCustomers = parsed.slice(1).map((col, index) => {
+            if(!col || col.length < 2) return null;
+            return {
+                id: 'cust_' + index,
+                discGroup: idxDisc !== -1 ? col[idxDisc] || '-' : '-',
+                name: idxName !== -1 ? col[idxName] || '' : col[0] || '',
+                city: idxCity !== -1 ? col[idxCity] || '' : col[1] || '',
+                estate: idxEstate !== -1 ? col[idxEstate] || '' : col[2] || '',
+                routeGroup: idxRoute !== -1 ? col[idxRoute] || '' : col[3] || '',
+                mapUrl: idxMap !== -1 ? col[idxMap] || '' : col[4] || ''
+            };
+        }).filter(item => item !== null && item.name.trim() !== '');
+
+        document.getElementById('loading-indicator').style.display = 'none';
+        initComponents();
+    } catch (err) {
+        console.error(err);
+        document.getElementById('loading-indicator').innerHTML = '<p style="color:var(--red)">ไม่สามารถโหลดข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ตและการแชร์ชีต</p>';
+    }
+}
+
+function initComponents() {
+    const provinces = [...new Set(masterCustomers.map(c => c.city))].filter(Boolean).sort();
+    const provBox = document.getElementById('prov-tabs-container');
+    provinces.forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = 'prov-tab';
+        btn.innerText = p;
+        btn.onclick = () => filterProvince(p, btn);
+        provBox.appendChild(btn);
+    });
+
+    const routes = [...new Set(masterCustomers.map(c => c.routeGroup))].filter(Boolean).sort();
+    const routeSelect = document.getElementById('cust-route-filter');
+    routes.forEach(r => {
+        routeSelect.innerHTML += `<option value="${r}">${r}</option>`;
+    });
+
+    const addSelect = document.getElementById('add-select');
+    masterCustomers.sort((a,b) => a.name.localeCompare(b.name, 'th')).forEach(c => {
+        addSelect.innerHTML += `<option value="${c.id}">${c.name} (${c.city})</option>`;
+    });
+
+    renderCustomers();
+    renderTasks();
+}
+
+function switchTab(tabName) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+
+function filterProvince(prov, element) {
+    activeProvinceFilter = prov;
+    document.querySelectorAll('.prov-tab').forEach(b => b.classList.remove('active'));
+    if(element) element.classList.add('active'); else document.querySelector('.prov-tab').classList.add('active');
+    renderCustomers();
+}
+
+function renderCustomers() {
+    const search = document.getElementById('cust-search').value.toLowerCase();
+    const route = document.getElementById('cust-route-filter').value;
+    const container = document.getElementById('customer-container');
+    container.innerHTML = '';
+
+    const filtered = masterCustomers.filter(c => {
+        const matchSearch = c.name.toLowerCase().includes(search) || c.estate.toLowerCase().includes(search) || c.discGroup.toLowerCase().includes(search);
+        const matchRoute = !route || c.routeGroup === route;
+        const matchProv = !activeProvinceFilter || c.city === activeProvinceFilter;
+        return matchSearch && matchRoute && matchProv;
+    });
+
+    if(filtered.length === 0) {
+        container.innerHTML = '<div class="empty"><i class="ti ti-folder-x"></i>ไม่พบข้อมูลลูกค้า</div>';
+        return;
+    }
+
+    filtered.forEach(c => {
+        let mapAction = c.mapUrl && c.mapUrl.trim().startsWith('http') ? `<a href="${c.mapUrl.trim()}" target="_blank" class="icon-btn" style="color:var(--green)"><i class="ti ti-map-2"></i></a>` : '';
+        container.innerHTML += `
+            <div class="cust-row">
+              <div class="task-avatar" style="background:var(--blue-bg);color:var(--blue)">${c.discGroup}</div>
+              <div class="task-body">
+                <div class="task-name">${c.name}</div>
+                <div class="task-meta">${c.estate ? c.estate + ' • ' : ''} จ.${c.city} [${c.routeGroup}]</div>
+              </div>
+              <div class="task-actions">
+                ${mapAction}
+                <button class="icon-btn" onclick="quickAddToday('${c.id}')" style="color:var(--blue)"><i class="ti ti-plus"></i></button>
+              </div>
+            </div>
+        `;
+    });
+}
+
+function addTask() {
+    const select = document.getElementById('add-select');
+    if(!select.value) return;
+    quickAddToday(select.value);
+    select.value = '';
+}
+
+function quickAddToday(custId) {
+    const found = masterCustomers.find(c => c.id === custId);
+    if(!found) return;
+
+    if(todayTasks.some(t => t.custId === custId)) {
+        alert('รายชื่อลูกค้านี้อยู่ในแผนงานวันนี้แล้วครับ');
+        return;
+    }
+
+    todayTasks.push({
+        id: 'task_' + Date.now(),
+        custId: found.id,
+        name: found.name,
+        meta: `${found.estate || 'นอกนิคม'} • จ.${found.city}`,
+        route: found.routeGroup,
+        mapUrl: found.mapUrl,
+        discGroup: found.discGroup,
+        status: 'NEW',
+        done: false
+    });
+
+    saveAndRefresh();
+}
+
+function removeTask(id) {
+    todayTasks = todayTasks.filter(t => t.id !== id);
+    saveAndRefresh();
+}
+
+function toggleTaskDone(id) {
+    const task = todayTasks.find(t => t.id === id);
+    if(task) task.done = !task.done;
+    saveAndRefresh();
+}
+
+const statusMap = {
+    NEW: { label: 'New', class: 'st-new' },
+    CALLED: { label: 'Called', class: 'st-called' },
+    APPT: { label: 'Appt', class: 'st-appt' },
+    QUOTED: { label: 'Quoted', class: 'st-quoted' },
+    WON: { label: 'Won', class: 'st-won' },
+    LOST: { label: 'Lost', class: 'st-lost' }
+};
+
+function openStatusPopup(id, e) {
+    e.stopPropagation();
+    const popup = document.getElementById('status-popup');
+    popup.style.display = 'block';
+    popup.style.top = (e.pageY + 10) + 'px';
+    popup.style.left = Math.min(e.pageX, window.innerWidth - 170) + 'px';
+    
+    popup.innerHTML = Object.keys(statusMap).map(k => `
+        <button onclick="updateTaskStatus('${id}', '${k}')">${statusMap[k].label}</button>
+    `).join('');
+
+    document.addEventListener('click', closeStatusPopup);
+}
+
+function closeStatusPopup() {
+    document.getElementById('status-popup').style.display = 'none';
+    document.removeEventListener('click', closeStatusPopup);
+}
+
+function updateTaskStatus(id, newStatus) {
+    const task = todayTasks.find(t => t.id === id);
+    if(task) {
+        task.status = newStatus;
+        if(newStatus === 'WON') task.done = true;
+    }
+    saveAndRefresh();
+}
+
+function saveAndRefresh() {
+    localStorage.setItem('sales_tasks_v2', JSON.stringify(todayTasks));
+    renderTasks();
+}
+
+function renderTasks() {
+    const container = document.getElementById('task-container');
+    container.innerHTML = '';
+
+    const activeTasks = todayTasks.filter(t => !t.done);
+    const completedTasks = todayTasks.filter(t => t.done);
+
+    document.getElementById('kpi-total').innerText = todayTasks.length;
+    document.getElementById('kpi-done').innerText = completedTasks.length;
+    document.getElementById('kpi-routes').innerText = [...new Set(todayTasks.map(t => t.route))].filter(Boolean).length;
+    document.getElementById('kpi-won').innerText = todayTasks.filter(t => t.status === 'WON').length;
+    
+    const badge = document.getElementById('today-badge');
+    badge.innerText = activeTasks.length;
+    badge.setAttribute('data-n', activeTasks.length);
+
+    if (todayTasks.length === 0) {
+        container.innerHTML = '<div class="empty"><i class="ti ti-calendar-event"></i>ยังไม่มีแผนงานวันนี้ เลือกรายชื่อด้านบนเพื่อเพิ่มงาน</div>';
+        return;
+    }
+
+    const createRowHTML = (t) => {
+        const st = statusMap[t.status || 'NEW'];
+        let mapBtn = t.mapUrl && t.mapUrl.trim().startsWith('http') ? `<a href="${t.mapUrl.trim()}" target="_blank" class="icon-btn" style="color:var(--green)"><i class="ti ti-navigation"></i></a>` : '';
+        return `
+            <div class="task-card ${t.done ? 'done' : ''}">
+              <button class="check-btn ${t.done ? 'done-check' : ''}" onclick="toggleTaskDone('${t.id}')">
+                <i class="ti ti-check"></i>
+              </button>
+              <div class="task-avatar" style="background:var(--surface2)">${t.discGroup || '-'}</div>
+              <div class="task-body">
+                <div class="task-name">${t.name}</div>
+                <div class="task-meta">${t.meta} [${t.route}]</div>
+              </div>
+              <div class="task-actions" style="align-items:center;gap:6px">
+                <button class="st-pill ${st.class}" onclick="openStatusPopup('${t.id}', event)">${st.label}</button>
+                ${mapBtn}
+                <button class="rm-btn" onclick="removeTask('${t.id}')"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+        `;
+    };
+
+    activeTasks.forEach(t => container.innerHTML += createRowHTML(t));
+    
+    if(completedTasks.length > 0) {
+        container.innerHTML += `<div class="done-divider">เสร็จสิ้นแล้ว (${completedTasks.length})</div>`;
+        completedTasks.forEach(t => container.innerHTML += createRowHTML(t));
+    }
+}
+
+loadGoogleSheet();
+</script>
+
+</body>
+</html>
